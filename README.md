@@ -95,7 +95,14 @@ oleh pengembang bantuan AI. Kolom `penilaian` di CSV belum diisi dan perlu diisi
 | Putaran | Pemeriksaan alat otomatis | Penilaian pembacaan |
 |---|---|---|
 | 1 | 12 dari 12 | 11 sesuai, 1 sebagian |
-| 2 (setelah aturan "jangan menambah fakta") | 12 dari 12 | lihat catatan di bawah |
+| 2 (setelah aturan "jangan menambah fakta") | 12 dari 12 | soal 2 membaik, soal 3 dan 5 bermasalah (lihat di bawah) |
+| 3 (setelah aturan "kutip angka persis") | 12 dari 12 | 11 sesuai, 1 sesuai sebagian kecil (soal 5) |
+
+Putaran 3: soal 2 sekarang menyertakan catatan bahwa penjelasan bunga efektif belum didukung artikel OJK.
+Soal 3, 4, 5, dan 6 semuanya menampilkan grafik, dan angka di teks soal 5 persis seperti hasil alat
+(sisa Rp450.000, setoran Rp387.500, uang bebas Rp62.500). Kekurangannya: biaya wajib Rp1.550.000 di soal 5
+hanya terlihat di grafik, tidak disebut di teks. Putaran 3 hanya satu kali jalan, jadi belum membuktikan bahwa
+model cadangan (GPT-OSS) tidak lagi salah mengutip angka seperti di putaran 2.
 
 Temuan dan penanganannya:
 

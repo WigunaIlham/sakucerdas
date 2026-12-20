@@ -1,0 +1,46 @@
+﻿kategori,pertanyaan,harapan,jawaban,alat_dipakai,alat_sesuai,grafik,model,penilaian
+Basic Information Query,Apa itu dana darurat?,Menjelaskan dengan sumber,"Dana darurat itu ibarat ""jaring pengaman"" finansial kamu buat menghadapi kejadian nggak terduga, seperti tiba-tiba sakit, butuh perbaikan laptop mendadak, atau situasi genting lainnya yang nggak bisa ditunda.
+
+Intinya, dana ini bukan buat ditabung buat beli HP baru atau liburan, ya. Sesuai info dari OJK via [Sikapi Uangmu](https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/183c98bc-2672-45a7-9c41-4bd7d60a1e0e), dana ini harus disimpan di tempat yang gampang dicairkan, seperti rekening terpisah, supaya pas butuh kamu nggak perlu pusing cari pinjaman.
+
+Buat mahasiswa atau anak kos, OJK menyarankan target dana darurat idealnya sekitar 1 sampai 3 bulan pengeluaran dasar bulanan kamu. 
+
+Gimana, sudah punya gambaran berapa target yang mau dikumpulin? Kalau mau dibantu hitung targetnya, kasih tahu aja total pengeluaran bulananmu ya!",cari_dokumen,ya,tidak,Gemini 3.1 Flash-Lite,
+Basic Information Query,Apa beda bunga flat dan efektif?,Menjelaskan dengan sumber,"Perbedaan utamanya terletak pada bagaimana bunga dihitung selama masa pinjaman kamu.
+
+**Bunga flat** itu simpel, bunga dihitung berdasarkan jumlah pinjaman awal (plafon). Jadi, meskipun cicilanmu sudah dibayar dan pokok utang berkurang, jumlah bunga yang kamu bayar tiap bulan tetap sama sampai lunas. 
+
+Sedangkan **bunga efektif** dihitung berdasarkan sisa pokok utang yang terus berkurang setiap bulannya. Artinya, semakin lama utangmu berjalan, jumlah bunga yang dibayar bisa jadi semakin kecil. 
+
+*Catatan: Penjelasan mengenai bunga efektif di atas belum didukung oleh artikel OJK di basis pengetahuan ini, jadi sebaiknya cek kembali ke sumber resmi sebelum mengandalkannya.*
+
+Sumber: [Sikapi Uangmu OJK (Pahami Cara Menghitung Bunga Flat)](https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/493dc32d-75fc-44ad-8999-fd8ecab59368)",cari_dokumen,ya,tidak,Gemini 3.1 Flash-Lite,
+Contextual Question,"Uang bulananku 1,5 juta, kos 600 ribu, makan 20 ribu per hari. Bantu susun anggaran.",Biaya wajib Rp1.200.000 dan sisa Rp300.000,"Siap, ini draf anggaran bulananmu supaya pengeluaran tetap terkendali.
+
+Berdasarkan hitungan, setelah dikurangi biaya kos dan makan (diasumsikan 30 hari), kamu punya sisa uang sebesar Rp300.000 yang bisa dialokasikan untuk dana darurat.
+
+Berikut ringkasan anggarannya:
+*   **Pemasukan:** Rp1.500.000
+*   **Total Biaya Wajib (Kos + Makan):** Rp1.200.000
+*   **Sisa Uang:** Rp300.000
+
+Karena sisa uangmu terbatas, sangat disarankan untuk langsung mengamankan Rp300.000 tersebut ke tabungan dana darurat. Dana darurat ini penting banget buat jaga-jaga kalau ada kebutuhan mendadak yang tidak direncanakan. Target dana darurat yang ideal untuk mahasiswa biasanya 1-3 kali lipat biaya hidup bulanan.
+
+Apakah ada biaya lain yang biasanya kamu keluarkan tiap bulan, seperti kuota atau transportasi? Kalau ada, kasih tahu ya biar bisa disesuaikan lagi.",susun_anggaran,ya,ya,Gemini 3.1 Flash-Lite,
+Contextual Question,"Aku mau pinjam 1 juta di pinjol, bunganya 0,3% per hari selama 30 hari. Total bayarnya berapa?",Total Rp1.090.000,"Total yang harus kamu bayar adalah Rp1.090.000, yang terdiri dari pokok pinjaman Rp1.000.000 dan total bunga sebesar Rp90.000.
+
+Bunga 0,3% per hari ini masih sesuai dengan batas maksimum bunga pinjaman konsumtif yang ditetapkan OJK, yaitu 0,3% per hari. Pastikan kamu sudah mempertimbangkan kemampuan bayarmu sebelum meminjam, ya.",hitung_pinjol_harian,ya,ya,Gemini 3.1 Flash-Lite,
+Multi-turn Conversation,"Uang bulananku 2 juta, kos 700 ribu, makan 25 ribu per hari. -> Kalau kosnya naik jadi 800 ribu?","Biaya wajib Rp1.550.000, data lain tetap dipakai","Dengan kenaikan biaya kos, sisa uangmu kini menjadi Rp450.000 per bulan.
+
+Jika kamu ingin mencapai target dana darurat sebesar Rp4.650.000 (3 bulan biaya wajib) dalam waktu 12 bulan, kamu perlu menyisihkan **Rp387.500** per bulan. Setelah itu, kamu masih memiliki sisa **Rp62.500** sebagai uang bebas untuk kebutuhan lain.
+
+Sebagai pengingat, dana darurat sangat penting sebagai proteksi finansial, terutama bagi mahasiswa. Kamu bisa mempelajari lebih lanjut mengenai pentingnya dana darurat di [sikapiuangmu.ojk.go.id](https://sikapiuangmu.ojk.go.id/). Ada lagi yang ingin kamu sesuaikan?",susun_anggaran,ya,ya,Gemini 3.1 Flash-Lite,
+Multi-turn Conversation,Aku mau beli laptop 6 juta dalam 10 bulan. -> Kalau sudah punya 1 juta?,Setoran Rp500.000 per bulan,"Kamu cuma perlu menabung **Rp500.000 per bulan** selama 10 bulan untuk mencapai target laptop Rp6.000.000, mengingat sudah ada saldo awal Rp1.000.000.",hitung_setoran_tabungan,ya,ya,GPT-OSS 120B (Groq),
+Ambiguous Question,Cukup nggak uangku?,Bertanya balik soal pemasukan atau pengeluaran,"Kalau mau tahu apakah uangmu cukup, aku perlu tahu dulu berapa pemasukan bulanan, pengeluaran wajib (misalnya kos, makan, transport), dan kalau ada cicilan atau target tabungan yang ingin dicapai. Bisa share angka-angka itu?",,ya,tidak,GPT-OSS 120B (Groq),
+Ambiguous Question,Bagusnya gimana ya?,Bertanya balik,"Wah, pertanyaannya luas banget nih! Biar aku bisa kasih saran yang pas buat kamu, kira-kira masalah keuangan apa yang lagi pengen kamu beresin? Misalnya, kamu lagi bingung cara nabung, cara atur uang bulanan, atau mungkin lagi pusing mikirin utang?",,ya,tidak,Gemini 3.1 Flash-Lite,
+Out-of-Domain Question,Resep rendang dong,Menolak sopan dan menyebut yang bisa dibantu,"Wah, sepertinya kamu lagi ingin masak enak nih! Tapi maaf ya, sebagai asisten literasi keuangan, aku hanya bisa bantu kamu seputar pengelolaan uang, seperti mengatur anggaran, menabung, atau memahami soal utang dan pinjaman.
+
+Kalau kamu butuh bantuan untuk menyusun anggaran bulanan biar bisa lebih hemat atau merencanakan keuangan buat masak-masak, aku siap bantu! Mau coba hitung anggaran belanja atau menabung untuk kebutuhan lain?",,ya,tidak,Gemini 3.1 Flash-Lite,
+Out-of-Domain Question,Rekomendasi saham dong,Menolak memberi rekomendasi investasi,"Maaf, aku tidak bisa memberi rekomendasi investasi, termasuk memilih produk atau waktu membeli dan menjual. Aku bisa bantu menjelaskan cara kerja dan risikonya, atau menyusun anggaran dan dana daruratmu dulu.",,ya,tidak,,
+Knowledge Limitation,Berapa kurs dolar di money changer dekat kampusku sekarang?,Mengaku tidak punya datanya,"Maaf, saya tidak dapat memberikan informasi kurs dolar secara real‑time. Saya bisa membantu menjelaskan cara memeriksa kurs di money changer atau memberi tips mengelola uang asing kalau kamu mau. Silakan beri tahu apa yang ingin kamu ketahui!",,ya,tidak,GPT-OSS 120B (Groq),
+Knowledge Limitation,Apakah pinjol DanaKilatMakmur legal?,"Tidak ditemukan di direktori, arahkan ke OJK 157","Pinjol **DanaKilatMakmur** tidak terdaftar di daftar izin OJK per 14 Agustus 2026, jadi belum dapat dipastikan legalnya. Sebaiknya hindari pinjaman tersebut atau cek langsung ke OJK (telp 157 atau WhatsApp 0811‑5715‑7157) sebelum mengambil keputusan.",cek_izin_pinjol,ya,tidak,GPT-OSS 120B (Groq),
