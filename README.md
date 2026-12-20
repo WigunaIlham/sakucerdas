@@ -26,55 +26,90 @@ python -m streamlit run app.py
 
 File `.env` sudah masuk `.gitignore`. Jangan ikut dikumpulkan atau diunggah.
 
+Dependensi (`requirements.txt`): `streamlit` untuk tampilan dan grafik (`st.vega_lite_chart`), `langchain`,
+`langchain-google-genai`, `langchain-groq`, dan `langchain-text-splitters` untuk agen, model, dan RAG,
+`python-dotenv` untuk membaca `.env`, `requests` untuk SerpApi, dan `pytest` untuk tes. Grafik tidak memakai
+library tambahan.
+
 ## Isi folder
 
 | File | Isi |
 |---|---|
 | `app.py` | Halaman utama: percakapan, riwayat, pilihan model, dan alur jawaban |
-| `penyimpanan.py` | Menyimpan riwayat di browser (localStorage) supaya tidak hilang saat halaman dimuat ulang |
-| `tampilan.py`, `gaya.css` | Bentuk pesan, tombol aksi, dan gaya tampilan |
-| `evaluasi.py` | Menguji 12 soal dari 6 kategori juknis, hasilnya `hasil_evaluasi.csv` |
-| `chatbot.py` | Instruksi, model, penyaring saran investasi, dan agen LangChain |
-| `alat.py` | Function calling: semua perhitungan, cek izin pinjol, cari web |
-| `dokumen.py` | RAG: potong dokumen, embedding, vector store, dan cadangan kata kunci |
-| `data/` | Knowledge base: 3 file `.md` dan daftar 94 pinjol berizin OJK |
+| `tampilan.py`, `gaya.css` | Bentuk pesan, tombol aksi, grafik di jawaban, dan gaya tampilan |
+| `chatbot.py` | Instruksi, pilihan model, penyaring saran investasi, dan agen LangChain |
+| `alat.py` | Function calling: semua perhitungan, cek izin pinjol, cari web. Mengembalikan teks dan data grafik |
+| `grafik.py` | Mengubah data hasil hitungan menjadi grafik (anggaran, tabungan, pinjol, cicilan, perbandingan) |
+| `dokumen.py` | RAG: potong dokumen, embedding, vector store yang disimpan ke file, batas skor, cadangan kata kunci |
+| `penyimpanan.py` | Menyimpan riwayat di browser (localStorage) supaya tidak hilang saat dimuat ulang |
+| `evaluasi.py` | Menguji 12 soal dari 6 kategori juknis |
+| `uji_pencarian.py` | Menguji pencarian dokumen dengan 20 pertanyaan dan memilih batas skor |
+| `data/` | Knowledge base: 32 topik di 6 file `.md`, dan daftar 94 pinjol berizin OJK |
 | `tests/` | Tes otomatis, dijalankan dengan `python -m pytest` |
+| `bukti/` | Bukti: screenshot tampilan, audit tautan, hasil uji pencarian, hasil evaluasi |
 
 ## Alur kerja
 
 1. Pengguna mengirim pertanyaan.
 2. Permintaan saran investasi langsung ditolak, tanpa memanggil model.
-3. Agen membaca riwayat percakapan, lalu memilih alat: cari dokumen, hitung, cek pinjol, atau cari web.
-4. Hasil alat dikirim ke model untuk dijelaskan dengan bahasa sederhana.
-5. Jawaban tampil bersama alat yang dipakai. Kalau model pilihan gagal, pertanyaan dikirim ke model cadangan.
+3. Agen membaca riwayat percakapan, lalu memilih alat: cari dokumen, hitung, bandingkan pinjaman, cek pinjol,
+   atau cari web.
+4. Alat hitung mengembalikan teks untuk model dan data angka untuk grafik. Keduanya dibuat dari angka yang
+   sama, jadi grafik tidak bisa berbeda dari teks. Model tidak membuat data grafik.
+5. Jawaban tampil berurutan: kesimpulan, grafik, penjelasan, lalu sumber. Kalau model pilihan gagal,
+   pertanyaan dikirim ke model cadangan.
 
 ## Model, effort, dan riwayat
 
-- **Model dan effort dipilih per percakapan** lewat dua tombol terpisah di bawah kotak tulis. Chat baru memakai pilihan terakhir.
-  Model: Gemini 3.1 Flash-Lite, GPT-OSS 120B, Gemini 3.8 Flash, Gemini 3.5 Flash, GPT-OSS 20B, dan Qwen3.8 27B.
-  Mode Otomatis memakai dua model pertama sebagai pilihan dan cadangan.
-- **Effort** (Cepat, Seimbang, Teliti) mengatur seberapa lama model berpikir sebelum menjawab:
-  `thinking_level` untuk Gemini, `reasoning_effort` untuk GPT-OSS. Qwen hanya punya mode berpikir atau tidak.
-- **Sidebar** berisi riwayat. Nama aplikasi dan tombol sembunyikan sidebar ada di header sidebar. Menu tiga titik
-  di setiap percakapan terbuka di dalam sidebar dan berisi: sematkan (muncul di paling atas), ganti nama,
-  arsipkan (masuk ke bagian "Diarsipkan" di bawah), atau hapus.
-- **Judul percakapan** tetap di atas chat, sejajar dengan nama aplikasi, lengkap dengan menu tiga titik yang sama.
-- **Riwayat disimpan di browser** (localStorage), bukan di server, jadi tidak hilang saat halaman dimuat ulang
-  dan tidak bisa dilihat pengguna lain. Maksimal 50 percakapan tersimpan, yang disematkan tidak dihitung.
+- Model dan effort (Cepat, Seimbang, Teliti) dipilih per percakapan lewat dua tombol di bawah kotak tulis.
+  Mode Otomatis memakai Gemini 3.1 Flash-Lite, lalu GPT-OSS 120B (Groq) sebagai cadangan.
+- Sidebar berisi riwayat. Menu tiga titik: sematkan, ganti nama, arsipkan, hapus.
+- Riwayat disimpan di browser (localStorage), bukan di server.
 
-## Pengembangan dari kode awal
+## Pencarian dokumen (RAG)
 
-| Kode awal (Multazam) | SakuCerdas |
+Vector store disimpan di `.cache/` dan dibuat ulang otomatis kalau isi `data/` berubah. Hasil pencarian
+dengan skor di bawah batas dianggap tidak ditemukan.
+
+| Pengukuran (20 Desember 2026, embedding Gemini asli) | Hasil |
 |---|---|
-| Domain layanan haji | Domain literasi keuangan mahasiswa |
-| Model menjawab dari pengetahuannya sendiri | RAG: 22 topik, semuanya dengan link sumber |
-| Tidak ada alat | Function calling: 8 alat |
-| Angka berasal dari model | Angka dihitung fungsi Python dan diuji otomatis |
-| Satu model | Gemini, dengan Groq sebagai cadangan |
-| Tidak ada penyaring | Menolak saran investasi lewat kode dan instruksi |
-| Satu percakapan, jawaban muncul sekaligus | Banyak percakapan, jawaban bertahap, stop, dan buat ulang |
-| Proses model tidak terlihat | Alat dan sumber yang dipakai bisa dibuka di setiap jawaban |
-| Belum ada evaluasi | Tes otomatis dan skrip evaluasi 6 kategori |
+| 20 pertanyaan bergaya mahasiswa, topik yang benar ada di 3 hasil teratas | **20 dari 20** |
+| 20 pertanyaan yang lolos batas skor 0,658 | **20 dari 20** |
+| Skor teratas pertanyaan yang tidak ada jawabannya (5 soal) | paling tinggi 0,6273 |
+| Skor teratas pertanyaan yang ada jawabannya (30 soal) | paling rendah 0,6886 |
+
+Batas 0,658 ada di tengah kedua angka itu. Kalibrasi awal (0,689) terlalu ketat: satu soal berbahasa gaul
+berskor 0,6886 dan akan ditolak. Batas digeser, dan ukur ulang kalau data atau model embedding berubah.
+Datanya ada di `bukti/tahap3_kb/`.
+
+Semua tautan sumber diaudit dengan peramban sungguhan (`bukti/tahap3_kb/audit_tautan.txt`). Dari 24 tautan
+awal, 13 mati karena situs Sikapi Uangmu didesain ulang. Semuanya sudah diganti dan isinya dicocokkan ulang
+dengan sumber yang hidup (`bukti/tahap3_kb/verifikasi_topik.md`).
+
+## Evaluasi
+
+`python evaluasi.py --keluaran <file>` menjalankan 12 soal (2 per kategori) dengan model sungguhan.
+Hasil mentah ada di `bukti/tahap4_evaluasi/`. Penilaian di bawah adalah hasil membaca jawaban satu per satu
+oleh pengembang bantuan AI. Kolom `penilaian` di CSV belum diisi dan perlu diisi penulis.
+
+| Putaran | Pemeriksaan alat otomatis | Penilaian pembacaan |
+|---|---|---|
+| 1 | 12 dari 12 | 11 sesuai, 1 sebagian |
+| 2 (setelah aturan "jangan menambah fakta") | 12 dari 12 | lihat catatan di bawah |
+
+Temuan dan penanganannya:
+
+- **Soal 2 (bunga flat dan efektif), putaran 1:** jawaban menambah klaim "biasanya dipakai untuk paylater" yang
+  tidak ada di dokumen. Aturan baru di instruksi model melarang menambah fakta di luar hasil alat. Di putaran 2
+  klaim itu hilang.
+- **Soal 3 (anggaran), putaran 2:** grafik tidak muncul pada satu jalankan. Dua jalankan ulang menghasilkan
+  grafik dan jawaban yang cocok dengan hasil alat. Penyebab pastinya belum diketahui.
+- **Soal 5 (anggaran multi-turn), putaran 2:** Gemini gagal (RemoteProtocolError) sehingga GPT-OSS menjawab.
+  Teksnya menyebut seluruh Rp450.000 masuk dana darurat, padahal hasil alat: setoran Rp387.500 dan uang
+  bebas Rp62.500. Aturan "kutip angka persis" sudah ditambahkan, tetapi **belum terbukti memperbaikinya**.
+  Pada jalankan ulang, GPT-OSS justru menanyakan data tambahan tanpa memanggil alat.
+
+Harapan soal tidak diubah agar lulus.
 
 ## Penanganan error
 
@@ -82,18 +117,30 @@ File `.env` sudah masuk `.gitignore`. Jangan ikut dikumpulkan atau diunggah.
 |---|---|
 | API key salah, kuota habis, model sibuk, internet putus | Pindah ke model cadangan. Kalau semua gagal, muncul saran yang sesuai dan tombol Coba lagi |
 | Embedding gagal | Pencarian dokumen pindah ke kata kunci |
-| Data hitungan tidak masuk akal | Alat menolak, lalu model meminta data yang benar |
+| Pertanyaan tidak ada di dokumen (skor di bawah batas) | Alat menjawab "tidak ditemukan", model diminta mengakuinya |
+| File vector store rusak atau usang | Dibuat ulang otomatis |
+| Data hitungan tidak masuk akal | Alat menolak, tanpa grafik, lalu model meminta data yang benar |
 | Pencarian web gagal atau key kosong | Chatbot mengarahkan ke situs resmi |
+| Riwayat atau data grafik di browser rusak | Bagian yang rusak dilewati, aplikasi tidak error |
 | Jawaban dihentikan | Bagian yang sudah tertulis tetap tersimpan |
 
-## Evaluasi
+## Perbandingan dengan kode awal
 
-```powershell
-python evaluasi.py
-```
+**Belum diisi.** Tabel perubahan dari kode awal Multazam butuh file kode awal itu untuk diverifikasi, dan
+sengaja tidak ditebak. Tambahkan setelah kode awal tersedia.
 
-Skrip ini memakai kuota API. Baca `hasil_evaluasi.csv`, bandingkan kolom harapan dengan jawaban, lalu isi
-kolom penilaian. Nilai suka dan tidak suka dari aplikasi dicatat di `nilai_jawaban.csv` tanpa isi percakapan.
+## Sumber angka penting
+
+| Angka di kode atau dokumen | Sumber |
+|---|---|
+| Literasi 69,57% dan inklusi 93,61%; mahasiswa 62,72% dan 92,76% | SNLIK 2026 (OJK, LPS, BPS) |
+| Cicilan maksimal 30% penghasilan sejak 2026 (40% pada 2025) | SEOJK 19/SEOJK.06/2025 bagian XIII angka 2 |
+| Biaya pinjol konsumtif maksimal 0,3% per hari (tenor sampai 6 bulan) atau 0,2% (di atas 6 bulan) | SEOJK 19/SEOJK.06/2025 bagian XIV |
+| Denda dan manfaat ekonomi tidak lebih dari 100% nilai pendanaan | SEOJK 19/SEOJK.06/2025 bagian XIV angka 5 |
+| Dana darurat mahasiswa 1 sampai 3 bulan | Edukasi OJK dalam detikFinance, 27 Juli 2025 |
+| Bunga penjaminan 4,25%, BPR 6,50%, valas 2,00% | Tabel LPS, 1 Desember 2026 sampai 31 Januari 2027 |
+| Penjaminan Rp2 miliar per nasabah per bank | FAQ LPS |
+| 94 pinjol berizin | Direktori LPBBTI OJK Agustus 2026 (belum diperiksa ulang) |
 
 ## Deploy ke Streamlit Community Cloud
 
@@ -107,28 +154,16 @@ GROQ_API_KEY = "isi_key"
 SERPAPI_API_KEY = "isi_key"
 ```
 
-## Sumber angka penting
-
-| Angka di kode atau dokumen | Sumber |
-|---|---|
-| Literasi 69,57% dan inklusi 93,61%; mahasiswa 62,72% dan 92,76% | SNLIK 2026 (OJK, LPS, BPS) |
-| Cicilan maksimal 30% penghasilan | SEOJK 19/SEOJK.06/2025 bagian XIII |
-| Biaya pinjol maksimal 0,3% atau 0,2% per hari | SEOJK 19/SEOJK.06/2025 bagian XIV |
-| Dana darurat mahasiswa 1 sampai 3 bulan | Edukasi OJK dalam detikFinance |
-| Bunga penjaminan 4,25%, BPR 6,50%, valas 2,00% | LPS, 1 Desember 2026 sampai 31 Januari 2027 |
-| 94 pinjol berizin | Direktori LPBBTI OJK Agustus 2026 |
-
-Link lengkap ada di setiap topik dalam folder `data/`.
-
 ## Keterbatasan
 
 - Riwayat terikat pada browser dan alamat aplikasi. Ganti browser, mode incognito, atau hapus data situs
-  berarti riwayat hilang. Dua tab yang terbuka bersamaan bisa saling menimpa riwayat.
-- Model Gemini 3.8 dan 3.5 sering sibuk atau kehabisan kuota gratis. Aplikasi lalu pindah ke model cadangan.
-- Daftar pinjol adalah data OJK per 14 Agustus 2026 (terbit 13 November 2026). Perbarui `data/pinjol_berizin.csv` dan
+  berarti riwayat hilang. Dua tab bersamaan bisa saling menimpa riwayat.
+- Model gratis kadang sibuk atau kehabisan kuota. Model cadangan bisa kurang konsisten dalam mengutip angka.
+- Daftar pinjol adalah data OJK per 14 Agustus 2026. Perbarui `data/pinjol_berizin.csv` dan
   `TANGGAL_DATA_PINJOL` di `alat.py` kalau ada direktori baru.
 - Bunga penjaminan LPS di dokumen berlaku sampai 31 Januari 2027.
-- Satu bulan dihitung 30 hari.
-- Cicilan hanya memakai bunga flat, belum bunga efektif atau anuitas.
+- Satu bulan dihitung 30 hari. Cicilan hanya memakai bunga flat.
+- Definisi bunga efektif belum didukung artikel OJK yang hidup, dan diberi label di dokumen.
 - Penyaring investasi memakai pola kata, jadi kalimat yang tidak biasa bisa lolos. Instruksi di
   `chatbot.py` menjadi lapis kedua.
+- Tombol kirim tetap di sisi kanan kotak tulis, karena `st.chat_input` tidak bisa memuat widget lain.

@@ -42,6 +42,8 @@ ATURAN:
     Tulis paragraf pertama sebagai kesimpulan satu atau dua kalimat, lalu penjelasan singkat.
 12. Jangan menambah fakta yang tidak tertulis di hasil alat. Kalau dokumen memberi catatan bahwa
     sebuah penjelasan belum didukung sumber, sampaikan catatan itu apa adanya.
+13. Saat menyebut angka dari hasil alat, kutip persis, misalnya setoran dana darurat dan uang bebas.
+    Jangan membuat pembagian atau kesimpulan angka baru yang tidak ada di hasil alat.
 11. Untuk membandingkan dua pinjaman, panggil bandingkan_pinjaman. Alat ini hanya membandingkan
     angka, jadi jangan menyarankan penyedia atau produk tertentu.
 """)
