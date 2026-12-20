@@ -1,0 +1,357 @@
+/* Merapikan tampilan bawaan Streamlit supaya seperti aplikasi chat AI. */
+
+/* Area chat: satu kolom di tengah, tanpa ruang kosong besar di atas */
+.stMainBlockContainer {
+  max-width: 48rem;
+  padding: 3.5rem 1rem 2rem;
+}
+[data-testid="stBottomBlockContainer"] {
+  max-width: 48rem;
+  padding: 0.5rem 1rem 0.75rem;
+}
+
+/* Pesan pengguna: gelembung di kanan */
+[class*="st-key-user_"] [data-testid="stText"] {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  padding: 0.65rem 1.1rem;
+  border-radius: 1.4rem;
+  max-width: 34rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Jawaban AI: teks biasa tanpa gelembung, baris lebih lega */
+[class*="st-key-ai_"] [data-testid="stMarkdownContainer"] {
+  line-height: 1.7;
+}
+
+/* Sapaan di layar awal */
+.st-key-sapaan {
+  padding-top: 22vh;
+}
+.st-key-sapaan h1 {
+  font-size: 1.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Contoh pertanyaan berbentuk kapsul */
+[class*="st-key-contoh_"] button {
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+/* Kotak tulis: membulat seperti aplikasi chat AI */
+[data-testid="stChatInput"] > div {
+  border-radius: 1.6rem;
+}
+[data-testid="stChatInput"] button {
+  border-radius: 50%;
+}
+
+/* Daftar alat yang dipakai: teks kecil tanpa kotak */
+[class*="st-key-ai_"] [data-testid="stExpander"] details {
+  border: 0;
+}
+[class*="st-key-ai_"] [data-testid="stExpander"] summary {
+  padding-left: 0;
+  width: fit-content;
+  opacity: 0.75;
+}
+
+/* Riwayat di sidebar: rata kiri dan satu baris */
+[class*="st-key-buka_"] button,
+.st-key-chat_baru button {
+  justify-content: flex-start;
+  width: 100%;
+  border-color: transparent;
+  padding: 0.4rem 0.6rem;
+}
+[class*="st-key-buka_"] button[kind="secondary"] {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+[class*="st-key-menu_"] button {
+  opacity: 0.55;
+}
+[class*="st-key-menu_"] button:hover,
+[class*="st-key-menu_"] button:focus-visible {
+  opacity: 1;
+}
+[class*="st-key-buka_"] button p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Catatan kecil di bawah kotak tulis */
+.st-key-catatan p {
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+/* Tabel lebar bisa digeser di layar kecil */
+[class*="st-key-ai_"] table {
+  display: block;
+  overflow-x: auto;
+}
+
+/* Pilihan model di bawah kotak tulis */
+.st-key-pilihan_model button {
+  font-weight: 600;
+  padding-left: 0.4rem;
+}
+
+/* Jembatan penyimpanan tidak perlu terlihat */
+.st-key-penyimpanan {
+  display: none;
+}
+
+/* Judul riwayat dan "Chat baru" rata kiri, juga untuk judul yang pendek */
+[class*="st-key-buka_"] button > div,
+.st-key-chat_baru button > div {
+  width: 100%;
+  justify-content: flex-start;
+}
+[class*="st-key-buka_"] button > div > span,
+.st-key-chat_baru button > div > span {
+  justify-content: flex-start;
+}
+
+/* ---------- Sidebar ---------- */
+
+/* Jarak kiri dan kanan sidebar dikecilkan */
+[data-testid="stSidebarContent"] {
+  padding: 0;
+  background: inherit;
+}
+[data-testid="stLogoSpacer"] {
+  display: none;
+}
+[data-testid="stSidebarUserContent"],
+[data-testid="stSidebarHeader"] {
+  margin: 0 !important;
+}
+
+/* Header sidebar tetap di atas saat riwayat digulir. Tombol sembunyikan di kiri,
+   nama aplikasi menempel di sebelahnya dan sejajar dengan tombol itu. */
+[data-testid="stSidebarHeader"] {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 60px;
+  padding: 0 0.5rem;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.4rem;
+  background: inherit;
+}
+[data-testid="stSidebarHeader"]::after {
+  content: "SakuCerdas";
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 28px;
+  white-space: nowrap;
+}
+[data-testid="stSidebarCollapseButton"] {
+  position: static;
+  margin: 0;
+  opacity: 1;
+  visibility: visible;
+}
+/* Tombol buka sidebar (saat sidebar tertutup) di tempat yang sama */
+[data-testid="stExpandSidebarButton"] {
+  position: fixed;
+  top: 16px;
+  left: 0.75rem;
+  z-index: 1000001;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Menu opsi: kotak yang melayang tepat di bawah barisnya, rata dengan tepi kanan baris.
+   Lebarnya hanya sepanjang nama fitur yang terpanjang di dalamnya, tidak mengikuti lebar sidebar,
+   dan tidak mendorong riwayat di bawahnya. */
+[class*="st-key-item_"] {
+  position: relative;
+  gap: 0; /* pembungkus panel yang melayang tidak boleh menambah jarak */
+}
+[class*="st-key-panel_"] {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: auto;
+  width: max-content !important;
+  min-width: 0;
+  z-index: 50;
+  margin-top: 2px;
+  padding: 0.3rem;
+  gap: 0;
+  background: #FFFFFF;
+  border: 1px solid #E1E5EA;
+  border-radius: 0.75rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  [class*="st-key-panel_"] {
+    background: #2C2F33;
+    border-color: #3A3E43;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+/* Menu yang melayang tidak boleh terpotong oleh bagian arsip yang dilipat */
+[data-testid="stSidebar"] [data-testid="stExpander"] details {
+  overflow: visible;
+}
+
+/* Isi menu opsi (sidebar dan judul percakapan): rata kiri dan rapat */
+:is(
+  [class*="st-key-pin_"], [class*="st-key-nama_"], [class*="st-key-arsip_"], [class*="st-key-hapus_"],
+  [class*="st-key-hpin_"], [class*="st-key-hnama_"], [class*="st-key-harsip_"], [class*="st-key-hhapus_"]
+) button {
+  justify-content: flex-start !important;
+  min-height: 0;
+  padding: 0.45rem 0.7rem;
+}
+:is(
+  [class*="st-key-pin_"], [class*="st-key-nama_"], [class*="st-key-arsip_"], [class*="st-key-hapus_"],
+  [class*="st-key-hpin_"], [class*="st-key-hnama_"], [class*="st-key-harsip_"], [class*="st-key-hhapus_"]
+) button > div {
+  width: 100%;
+  justify-content: flex-start;
+}
+:is(
+  [class*="st-key-pin_"], [class*="st-key-nama_"], [class*="st-key-arsip_"], [class*="st-key-hapus_"],
+  [class*="st-key-hpin_"], [class*="st-key-hnama_"], [class*="st-key-harsip_"], [class*="st-key-hhapus_"]
+) button > div > span {
+  justify-content: flex-start;
+}
+
+/* Menu opsi di judul percakapan: selebar isinya */
+[data-testid="stPopoverBody"]:has([class*="st-key-harsip_"]) {
+  width: max-content;
+  min-width: 0;
+  padding: 0.3rem;
+}
+[data-testid="stPopoverBody"]:has([class*="st-key-harsip_"]) [data-testid="stVerticalBlock"] {
+  gap: 0;
+}
+
+/* ---------- Judul percakapan ---------- */
+
+/* Tetap di atas halaman, setinggi dan sejajar dengan nama aplikasi di sidebar.
+   Letak horizontalnya mengikuti kolom chat, jadi ikut bergeser saat sidebar berubah lebar. */
+.st-key-judul_chat {
+  position: fixed;
+  top: 19px;
+  height: 28px;
+  width: auto;
+  max-width: 44rem;
+  z-index: 1000000;
+}
+.st-key-judul_chat [data-testid="stText"],
+.st-key-judul_chat [data-testid="stText"] * {
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 28px;
+  white-space: nowrap;
+}
+.st-key-judul_chat [data-testid="stText"] {
+  display: block;
+  height: 28px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(30rem, calc(100vw - 9rem)); /* sisakan ruang untuk tombol titik tiga dan tepi layar */
+}
+.st-key-judul_chat button {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 0.3rem;
+}
+/* Layar sempit dan sidebar tertutup: beri ruang untuk tombol buka sidebar */
+@media (max-width: 900px) {
+  .st-key-judul_chat {
+    margin-left: 2.75rem;
+  }
+}
+
+/* Header halaman utama diberi warna latar (sama dengan config.toml), supaya isi chat
+   yang digulir tidak menabrak judul percakapan yang tetap di atas. */
+[data-testid="stHeader"] {
+  background: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+  [data-testid="stHeader"] {
+    background: #1E2023;
+  }
+}
+.st-key-judul_chat [data-testid="stText"] * {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Tata letak sidebar: satu grid untuk semua komponen ----------
+   Semua baris selebar sama (10 px dari kiri dan kanan), teks dan ikon mulai dari
+   garis yang sama, tinggi baris sama, dan jarak antar baris sama. */
+[data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"] {
+  gap: 0.25rem;
+}
+[data-testid="stSidebarUserContent"] {
+  padding: 0 0 96px;
+}
+[data-testid="stSidebarHeader"] {
+  padding: 0;
+}
+
+/* Tombol "Chat baru" dan judul riwayat: tinggi dan isi sejajar */
+.st-key-chat_baru button,
+[class*="st-key-buka_"] button {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.6rem;
+}
+
+/* Tombol titik tiga: kotak tetap di tepi kanan, ikon di tengahnya */
+[class*="st-key-menu_"] button {
+  width: 2rem;
+  min-width: 2rem;
+  min-height: 2.5rem;
+  padding: 0;
+  justify-content: center;
+}
+
+/* Judul kelompok ("Disematkan", "Riwayat") sejajar dengan teks baris */
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+  padding: 0.5rem 0.6rem 0;
+}
+
+/* "Diarsipkan": tanpa bingkai, sama seperti baris lain */
+[data-testid="stSidebar"] [data-testid="stExpander"] details {
+  border: 0;
+  background: none;
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+  padding: 0;
+}
+
+/* Nama fitur di menu opsi tidak boleh terbungkus: panel selebar nama terpanjang */
+:is(
+  [class*="st-key-pin_"], [class*="st-key-nama_"], [class*="st-key-arsip_"], [class*="st-key-hapus_"],
+  [class*="st-key-hpin_"], [class*="st-key-hnama_"], [class*="st-key-harsip_"], [class*="st-key-hhapus_"]
+) button p {
+  white-space: nowrap;
+  text-align: left;
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary,
+[data-testid="stSidebar"] [data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+  border: 0;
+}
