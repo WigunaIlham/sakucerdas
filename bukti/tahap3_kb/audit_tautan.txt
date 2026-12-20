@@ -1,0 +1,64 @@
+AUDIT TAUTAN SUMBER KNOWLEDGE BASE
+Tanggal: 20 Desember 2026. Cara: setiap tautan di data/*.md dibuka di peramban sungguhan (Playwright).
+
+TEMUAN SEBELUM PERBAIKAN
+Dari 24 tautan di KB awal, 13 tautan mati. Semuanya artikel Sikapi Uangmu (alamat lama
+sikapiuangmu.ojk.go.id/FrontEnd/CMS/...), yang menampilkan "Not Found" setelah situs didesain ulang.
+Akibatnya chatbot sempat mengutip sumber yang tidak bisa dibuka (misalnya untuk topik dana darurat).
+
+SESUDAH PERBAIKAN (46 tautan)
+- 41 tautan halaman dibuka dan berisi artikel.
+- 4 halaman (3 di bi.go.id, 1 di lpdp.kemenkeu.go.id) diblokir oleh peramban otomatis (WAF), tetapi isinya
+  berhasil dibaca lewat pembaca web dan sudah dicocokkan dengan teks topik.
+- 2 PDF: SEOJK 19/SEOJK.06/2025 diekstrak dengan pdftotext dan bagian XIII dan XIV dibaca langsung;
+  PDF "Waspada Pinjaman Online Ilegal" membalas HTTP 200.
+- Tes otomatis tests/test_data.py memastikan tidak ada tautan Sikapi lama yang kembali masuk.
+
+RINCIAN PEMERIKSAAN PER TAUTAN
+hidup | Apps / Lembaga Penjamin Simpanan | 603 huruf | https://apps.lps.go.id/kalkulator3T
+hidup | Apps / Lembaga Penjamin Simpanan | 724 huruf | https://apps.lps.go.id/lpsrate/periode
+hidup | LPS Naikkan Bunga Penjaminan Simpanan Bank Jadi 4,25% | 5472 huruf | https://finance.detik.com/moneter/d-8776522/lps-naikkan-bunga-penjaminan-simpanan-bank-jadi-4-25
+hidup | Gen Z-Milenial Simak! Ini Tips Biar Gaji Kamu Nggak Numpang  | 5987 huruf | https://finance.detik.com/perencanaan-keuangan/d-8031657/gen-z-milenial-simak-ini-tips-biar-gaji-kamu-nggak-numpang-lewat
+hidup | Kementerian Pendidikan Tinggi, Sains, dan Teknologi | 5759 huruf | https://kemdiktisaintek.go.id/news/article/perluas-akses-pendidikan-tinggi-kemdiktisaintek-gelar-sosialisasi-kip-kuliah-jalur-snbt
+hidup | Kartu Indonesia Pintar Kuliah | 2340 huruf | https://kip-kuliah.kemdiktisaintek.go.id/
+hidup | The URL you requested has been blocked | 210 huruf | https://lpdp.kemenkeu.go.id/
+hidup | FAQ - LPS - Lembaga Penjamin Simpanan | 45316 huruf | https://lps.go.id/faq/
+hidup | Siaran Pers Bersama: Indeks Literasi dan Inklusi Keuangan Ma | 17772 huruf | https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/Hasil-SNLIK-Tahun-2026.aspx
+hidup | Layanan Pendanaan Bersama Berbasis Teknologi Informasi (LPBB | 2366 huruf | https://ojk.go.id/id/kanal/iknb/financial-technology/default.aspx
+hidup | Artikel Keuangan — Sikapi Uangmu | 7866 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/070954e7-49b2-47ab-b84b-3f7a31306216
+hidup | Artikel Keuangan — Sikapi Uangmu | 4762 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/0bd6ae8a-c144-4291-8257-2b64efc565bd
+hidup | Artikel Keuangan — Sikapi Uangmu | 7463 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/15503ca8-cf8e-45f4-bd87-b82ba74e6224
+hidup | Artikel Keuangan — Sikapi Uangmu | 1793 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/1764433e-f36b-1410-889b-008ad01c8de7
+hidup | Artikel Keuangan — Sikapi Uangmu | 5150 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/183c98bc-2672-45a7-9c41-4bd7d60a1e0e
+hidup | Artikel Keuangan — Sikapi Uangmu | 5202 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/199bda19-ec06-4d2e-8659-cad2fa5713ea
+hidup | Artikel Keuangan — Sikapi Uangmu | 1843 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/2664433e-f36b-1410-889b-008ad01c8de7
+hidup | Artikel Keuangan — Sikapi Uangmu | 7632 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/31c51381-ea31-4c1b-816a-4922c0031824
+hidup | Artikel Keuangan — Sikapi Uangmu | 5978 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/3cbc1286-aef7-4865-ae99-4891c92ada86
+hidup | Artikel Keuangan — Sikapi Uangmu | 3922 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/493dc32d-75fc-44ad-8999-fd8ecab59368
+hidup | Artikel Keuangan — Sikapi Uangmu | 5440 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/494dec81-066d-4956-9686-471c6080ace1
+hidup | Artikel Keuangan — Sikapi Uangmu | 7866 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/4b3c1921-126b-48b6-81b3-ffe73b2c12eb
+hidup | Artikel Keuangan — Sikapi Uangmu | 386 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/4d7a38bc-318a-4d30-b709-c33ead8e2e0b
+hidup | Artikel Keuangan — Sikapi Uangmu | 11276 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/50bfefef-21d5-48cf-bc46-b51e49c4a3a9
+hidup | Artikel Keuangan — Sikapi Uangmu | 7533 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/5409ef40-2754-4eab-a27f-07980a2ae11c
+hidup | Artikel Keuangan — Sikapi Uangmu | 6271 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/57004912-3052-49a5-a749-2dd70f4012c2
+hidup | Artikel Keuangan — Sikapi Uangmu | 6307 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/67b541e9-878b-4382-a44c-f8032167571e
+hidup | Artikel Keuangan — Sikapi Uangmu | 3941 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/696b35dd-fae3-4ba1-8ae3-358fb756d4d6
+hidup | Artikel Keuangan — Sikapi Uangmu | 2899 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/6de82681-f47a-4c6c-bad6-cfa836673710
+hidup | Artikel Keuangan — Sikapi Uangmu | 5185 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/7387f813-c639-407f-aa85-ffc0da7c4850
+hidup | Artikel Keuangan — Sikapi Uangmu | 6320 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/864cf529-8f0e-46cb-bc73-885b9d9892db
+hidup | Artikel Keuangan — Sikapi Uangmu | 7100 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/89c1fdc4-2423-484a-a0f8-511b5fb98bb3
+hidup | Artikel Keuangan — Sikapi Uangmu | 5031 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/8a4037bf-4d12-47a7-89d3-0cff2068b485
+hidup | Artikel Keuangan — Sikapi Uangmu | 6557 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/8ac110b8-8a0e-4cec-87a0-685f3d0df6af
+hidup | Artikel Keuangan — Sikapi Uangmu | 5023 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/925ce22d-c981-4bf6-ba5b-313f68ac27be
+hidup | Artikel Keuangan — Sikapi Uangmu | 6976 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/9a9081da-8ee9-434c-b055-d9c18d22716c
+hidup | Artikel Keuangan — Sikapi Uangmu | 3721 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/9c7086cb-2676-4887-bdc2-feddc03ae92b
+hidup | Artikel Keuangan — Sikapi Uangmu | 4187 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/b8e888e4-39b3-4620-99b4-f2f906e19f94
+hidup | Artikel Keuangan — Sikapi Uangmu | 6331 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/dcbecc6b-2694-4581-b266-5ef32f7f4ff8
+hidup | Artikel Keuangan — Sikapi Uangmu | 6705 huruf | https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/f0c6d736-972e-4a17-9dff-a20a846d5ea5
+hidup | www.bi.go.id | 189 huruf | https://www.bi.go.id/id/fungsi-utama/moneter/inflasi/default.aspx
+hidup | www.bi.go.id | 189 huruf | https://www.bi.go.id/id/publikasi/ruang-media/cerita-bi/Pages/modus-penipuan-online-apk.aspx
+hidup | www.bi.go.id | 189 huruf | https://www.bi.go.id/id/publikasi/ruang-media/cerita-bi/Pages/pengertian-inflasi-dan-deflasi-yang-perlu-kamu-tahu.aspx
+PDF    | https://www.ojk.go.id/id/berita-dan-kegiatan/info-terkini/Documents/Pages/Waspada!-Pinjaman-Online-Ilegal/Waspada!%20Pinjaman%20Online%20Ilegal.pdf
+hidup | Siaran Pers: Dukung Program Prioritas Pemerintah, OJK Bekali | 7531 huruf | https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Digiclass-Sekolah-Rakyat-2026.aspx
+PDF    | https://www.ojk.go.id/id/regulasi/Documents/Pages/SEOJK-19-SEOJK06-2025-Penyelenggaraan-LPBBTI/SEOJK%2019-SEOJK06-2025%20Penyelenggaraan%20Layanan%20Pendanaan%20Bersama%20Berbasis%20Teknologi%20Informasi.pdf
+RINGKASAN: 44 hidup dari 46 tautan (PDF dihitung terpisah)

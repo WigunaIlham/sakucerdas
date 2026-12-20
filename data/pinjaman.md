@@ -68,18 +68,24 @@ https://www.ojk.go.id/id/regulasi/Documents/Pages/SEOJK-19-SEOJK06-2025-Penyelen
 
 ## Beda bunga flat dan bunga efektif
 
-Bunga flat dihitung dari pokok pinjaman awal, jadi bunga dan cicilannya sama setiap bulan. Bunga efektif
-dihitung dari sisa pokok, jadi porsi bunga dan pokok di setiap cicilan bisa berbeda.
+Bunga flat dihitung dari jumlah pinjaman awal (plafon). Dasar perhitungannya tidak dikurangi secara
+berkala, jadi bunga yang dibayar selama masa angsuran tetap sama. OJK memberi contoh kredit motor dari
+perusahaan pembiayaan dengan bunga flat 17% per tahun. SakuCerdas memakai bunga flat untuk menghitung
+cicilan. Catatan SakuCerdas: bunga efektif dihitung dari sisa pokok yang terus berkurang, tetapi
+penjelasan ini belum didukung artikel OJK di basis pengetahuan ini, jadi periksa ke sumber resmi sebelum
+mengandalkannya.
 
-Sumber: Sikapi Uangmu OJK
-https://sikapiuangmu.ojk.go.id/FrontEnd/CMS/Article/40747
-https://sikapiuangmu.ojk.go.id/FrontEnd/CMS/Article/40858
+Sumber: Sikapi Uangmu OJK (Pahami Cara Menghitung Bunga Flat, 11 Juli 2024)
+https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/493dc32d-75fc-44ad-8999-fd8ecab59368
 
 ## Paylater adalah utang
 
-Memakai paylater berarti berutang. Bunga, biaya administrasi, dan denda ikut harus dibayar. Pinjamannya
-tercatat di SLIK OJK, jadi telat bayar bisa merusak riwayat kredit dan menyulitkan pengajuan pinjaman lain.
-Usahakan total utang tidak lebih dari 30% pendapatan dan bayar sebelum jatuh tempo.
+Memakai PayLater berarti berutang. Kamu harus melunasi pinjaman beserta biaya administrasi, bunga, denda,
+dan biaya lain. Pinjaman PayLater sudah tercatat di SLIK OJK, jadi riwayat pembayaran cicilannya
+memengaruhi riwayat kredit: kalau tidak tertib, bisa dianggap kredit macet dan membuat riwayat kredit
+buruk. Promo PayLater juga bisa membuat kamu konsumtif. OJK menyarankan total cicilan utang tidak lebih
+dari 30% pendapatan bulanan, dan khusus utang konsumtif maksimal 10%.
 
 Sumber: Sikapi Uangmu OJK
-https://sikapiuangmu.ojk.go.id/FrontEnd/CMS/Article/40816
+https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/15503ca8-cf8e-45f4-bd87-b82ba74e6224
+https://sikapiuangmu.ojk.go.id/id/sikapipedia/articles/3cbc1286-aef7-4865-ae99-4891c92ada86
