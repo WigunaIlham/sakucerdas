@@ -141,6 +141,7 @@ def test_uji_pencarian_menghitung_berapa_yang_muncul_di_tiga_teratas(embedding):
     hasil = uji_pencarian.jalankan_uji()
     assert len(hasil["baris"]) == 20
     assert hasil["muncul"] == sum(1 for b in hasil["baris"] if b["muncul"])
+    assert 0 <= hasil["lolos_batas"] <= 20
     for baris in hasil["baris"]:
         assert len(baris["tiga_teratas"]) == 3
         assert all(isinstance(skor, float) for _, skor in baris["tiga_teratas"])
@@ -156,3 +157,16 @@ def test_usul_ambang_melaporkan_kalau_skor_tumpang_tindih():
     usul = uji_pencarian.usul_ambang(skor_ada=[0.60, 0.55], skor_tidak_ada=[0.58, 0.40])
     assert usul["terpisah"] is False
     assert usul["ambang"] is None
+
+
+def test_soal_dengan_skor_di_bawah_batas_dilaporkan(embedding, monkeypatch):
+    monkeypatch.setattr(dokumen, "AMBANG_SKOR", 2.0)
+    assert uji_pencarian.jalankan_uji()["lolos_batas"] == 0
+    monkeypatch.setattr(dokumen, "AMBANG_SKOR", None)
+    assert uji_pencarian.jalankan_uji()["lolos_batas"] == 20
+
+
+def test_batas_skor_di_dokumen_berada_di_antara_dua_kelompok_yang_diukur():
+    """Angka hasil pengukuran 20 Des 2026. Kalau batas diubah, ukur ulang dulu."""
+    skor_tertinggi_tidak_ada, skor_terendah_ada = 0.6273, 0.6886
+    assert skor_tertinggi_tidak_ada < dokumen.AMBANG_SKOR_ASLI < skor_terendah_ada

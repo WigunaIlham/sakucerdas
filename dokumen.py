@@ -27,8 +27,14 @@ MODEL_EMBEDDING = "gemini-embedding-001"
 JUMLAH_HASIL = 3
 
 # Skor kemiripan (kosinus) terendah yang masih dianggap relevan. None berarti tidak ada batas.
-# Nilainya dipilih dari data: python uji_pencarian.py --skor
-AMBANG_SKOR = None
+# Dipilih dari data uji pada 20 Des 2026 (python uji_pencarian.py --skor dan uji_pencarian.py):
+# - pertanyaan yang TIDAK ada jawabannya: skor teratas paling tinggi 0,6273
+# - pertanyaan yang ada jawabannya: skor teratas paling rendah 0,6886 (bahasa gaul), dan 0,7507
+#   untuk 10 pertanyaan kalibrasi yang formal
+# Batas 0,658 ada di tengah 0,6273 dan 0,6886. Kalibrasi pertama (0,689) menolak satu pertanyaan
+# yang benar, jadi digeser. Hitung ulang kalau isi data/ atau model embedding berubah.
+AMBANG_SKOR = 0.658
+AMBANG_SKOR_ASLI = AMBANG_SKOR  # salinan tetap untuk tes, karena tes mengosongkan AMBANG_SKOR
 
 
 def baca_dokumen():

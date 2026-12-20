@@ -98,8 +98,15 @@ def jalankan_uji():
             "harapan": " / ".join(soal["topik"]),
             "tiga_teratas": tiga,
             "muncul": any(topik in soal["topik"] for topik, _ in tiga),
+            # Soal yang benar tetap harus lolos batas skor, kalau tidak chatbot menjawab "tidak ditemukan".
+            "lolos_batas": dokumen.AMBANG_SKOR is None or tiga[0][1] >= dokumen.AMBANG_SKOR,
         })
-    return {"baris": baris, "muncul": sum(b["muncul"] for b in baris), "total": len(baris)}
+    return {
+        "baris": baris,
+        "muncul": sum(b["muncul"] for b in baris),
+        "lolos_batas": sum(b["lolos_batas"] for b in baris),
+        "total": len(baris),
+    }
 
 
 def skor_teratas(pertanyaan):
@@ -171,12 +178,14 @@ def main():
         for topik, skor in baris["tiga_teratas"]:
             print(f"          {skor:.4f}  {topik}")
     print(f"\nTopik harapan muncul di {JUMLAH_TERATAS} hasil teratas: {hasil['muncul']} dari {hasil['total']}")
+    print(f"Skor teratas lolos batas {dokumen.AMBANG_SKOR}: {hasil['lolos_batas']} dari {hasil['total']}")
     simpan_csv(
         "hasil_uji_pencarian.csv",
-        ["pertanyaan", "topik_harapan", "muncul_di_3_teratas", "hasil_1", "hasil_2", "hasil_3"],
+        ["pertanyaan", "topik_harapan", "muncul_di_3_teratas", "lolos_batas_skor", "hasil_1", "hasil_2", "hasil_3"],
         [
             (b["pertanyaan"], b["harapan"], "ya" if b["muncul"] else "tidak",
-             *[f"{t} ({s:.3f})" for t, s in b["tiga_teratas"]])
+             "ya" if b["lolos_batas"] else "tidak",
+             *[f"{t} ({s:.4f})" for t, s in b["tiga_teratas"]])
             for b in hasil["baris"]
         ],
     )
