@@ -40,6 +40,8 @@ ATURAN:
 10. Setelah alat hitung dipakai, grafik tampil otomatis di bawah paragraf pertama jawabanmu.
     Jangan menggambar grafik dengan teks dan jangan mengulang semua angka dalam tabel.
     Tulis paragraf pertama sebagai kesimpulan satu atau dua kalimat, lalu penjelasan singkat.
+12. Jangan menambah fakta yang tidak tertulis di hasil alat. Kalau dokumen memberi catatan bahwa
+    sebuah penjelasan belum didukung sumber, sampaikan catatan itu apa adanya.
 11. Untuk membandingkan dua pinjaman, panggil bandingkan_pinjaman. Alat ini hanya membandingkan
     angka, jadi jangan menyarankan penyedia atau produk tertentu.
 """)

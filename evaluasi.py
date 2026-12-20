@@ -1,13 +1,16 @@
 """Uji chatbot dengan 12 soal dari 6 kategori di juknis. Jalankan: python evaluasi.py
 
-Hasilnya disimpan di hasil_evaluasi.csv. Kolom "penilaian" diisi manual setelah membaca jawabannya.
+Hasilnya disimpan di hasil_evaluasi.csv, atau di file lain lewat: python evaluasi.py --keluaran <file>
+Kolom "penilaian" diisi manual setelah membaca jawabannya.
 """
 
 import csv
+import sys
 
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage
 
+import grafik
 from chatbot import SemuaModelGagal, tanya_chatbot
 
 FILE_HASIL = "hasil_evaluasi.csv"
@@ -53,6 +56,7 @@ DAFTAR_SOAL = [
 def uji_soal(soal):
     """Tanyakan satu soal (bisa beberapa giliran), lalu cocokkan alat yang dipakai."""
     riwayat = []
+    model = ""
     try:
         for pertanyaan in soal["pertanyaan"]:
             riwayat.append(HumanMessage(pertanyaan))
@@ -61,13 +65,15 @@ def uji_soal(soal):
                     jawaban = isi
             riwayat.append(jawaban)
         teks = jawaban.text
+        model = jawaban.response_metadata.get("model", "")
         alat_dipakai = {alat["nama"] for alat in jawaban.response_metadata.get("alat", [])}
+        ada_grafik = any(grafik.buat_grafik(alat.get("artifact")) for alat in jawaban.response_metadata.get("alat", []))
         sesuai = alat_dipakai <= set(soal["alat"])
         # Soal hitungan dan konsep harus memakai alat utamanya.
         if soal["alat"] and soal["kategori"] != "Knowledge Limitation":
             sesuai = sesuai and soal["alat"][0] in alat_dipakai
     except SemuaModelGagal as error:
-        teks, alat_dipakai, sesuai = f"GAGAL: {error}", set(), False
+        teks, alat_dipakai, sesuai, ada_grafik = f"GAGAL: {error}", set(), False, False
 
     return {
         "kategori": soal["kategori"],
@@ -76,12 +82,15 @@ def uji_soal(soal):
         "jawaban": teks,
         "alat_dipakai": ", ".join(sorted(alat_dipakai)),
         "alat_sesuai": "ya" if sesuai else "tidak",
+        "grafik": "ya" if ada_grafik else "tidak",
+        "model": model,
         "penilaian": "",
     }
 
 
 def main():
     load_dotenv()
+    file_hasil = sys.argv[sys.argv.index("--keluaran") + 1] if "--keluaran" in sys.argv else FILE_HASIL
     semua_hasil = []
     for nomor, soal in enumerate(DAFTAR_SOAL, start=1):
         hasil = uji_soal(soal)
@@ -89,11 +98,11 @@ def main():
         print(f"{nomor}/{len(DAFTAR_SOAL)} {hasil['kategori']}: alat sesuai = {hasil['alat_sesuai']}")
 
     # utf-8-sig supaya huruf terbaca benar saat dibuka di Excel
-    with open(FILE_HASIL, "w", newline="", encoding="utf-8-sig") as file:
+    with open(file_hasil, "w", newline="", encoding="utf-8-sig") as file:
         penulis = csv.DictWriter(file, fieldnames=semua_hasil[0])
         penulis.writeheader()
         penulis.writerows(semua_hasil)
-    print(f"Selesai. Buka {FILE_HASIL}, baca jawabannya, lalu isi kolom penilaian.")
+    print(f"Selesai. Buka {file_hasil}, baca jawabannya, lalu isi kolom penilaian.")
 
 
 if __name__ == "__main__":
