@@ -7,6 +7,8 @@ from urllib.parse import urlparse
 
 import streamlit as st
 
+import grafik
+
 FOLDER = Path(__file__).parent
 FILE_NILAI = FOLDER / "nilai_jawaban.csv"
 
@@ -78,16 +80,32 @@ def ambil_sumber(alat_dipakai):
     return sumber
 
 
+def pecah_kesimpulan(teks):
+    """Paragraf pertama adalah kesimpulan, sisanya penjelasan."""
+    kesimpulan, _, penjelasan = teks.partition("\n\n")
+    return kesimpulan, penjelasan
+
+
 def tampilkan_jawaban(pesan, nomor):
-    """Jawaban AI lengkap: proses, isi, dan sumber."""
+    """Jawaban AI lengkap: proses, kesimpulan, grafik, lalu penjelasan."""
     alat_dipakai = pesan.response_metadata.get("alat", [])
+    artifact = [alat.get("artifact") for alat in alat_dipakai]
     with st.container(key=f"ai_{nomor}"):
         if alat_dipakai:
             with st.expander(f"Memakai {len(alat_dipakai)} alat", icon=":material/build:"):
                 for alat in alat_dipakai:
                     st.markdown(f"**{LABEL_ALAT.get(alat['nama'], alat['nama'])}**")
                     st.text(alat["hasil"])
-        st.markdown(rapikan(pesan.text))
+
+        if not any(grafik.buat_grafik(a) for a in artifact):
+            st.markdown(rapikan(pesan.text))
+            return
+        kesimpulan, penjelasan = pecah_kesimpulan(pesan.text)
+        st.markdown(rapikan(kesimpulan))
+        for a in artifact:
+            grafik.tampilkan_grafik(a)
+        if penjelasan:
+            st.markdown(rapikan(penjelasan))
 
 
 def simpan_nilai(nilai, model):

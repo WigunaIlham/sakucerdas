@@ -1,0 +1,2 @@
+Screenshot ini memakai riwayat uji yang dibuat dari fungsi hitung asli (alat.py), tanpa memanggil model AI.
+Tujuannya hanya memeriksa tampilan grafik di mode terang, mode gelap, dan lebar 390 px.

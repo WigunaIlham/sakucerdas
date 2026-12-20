@@ -36,9 +36,29 @@ def rupiah(angka):
     return f"Rp{angka:,.0f}".replace(",", ".")
 
 
+# ---------- Grafik ----------
+# Alat mengembalikan dua hal: teks untuk model, dan artifact (dictionary angka) untuk grafik.
+# Keduanya dibuat dari angka yang sama, jadi grafik tidak mungkin berbeda dari teks.
+# Artifact None berarti tidak ada grafik: data tidak valid, atau tidak ada yang layak digambar.
+
+MAKS_TITIK_GRAFIK = 120
+
+
+def titik_per_langkah(lama, hitung_nilai):
+    """Daftar [langkah, nilai] dari 0 sampai lama. Dijarangkan supaya tidak lebih dari ~120 titik."""
+    lompat = math.ceil(lama / MAKS_TITIK_GRAFIK)
+    langkah = sorted({*range(0, lama, lompat), lama})
+    return [[n, hitung_nilai(n)] for n in langkah]
+
+
+def persen(angka):
+    """Ubah 9.0 menjadi 9,0%."""
+    return f"{angka:.1f}%".replace(".", ",")
+
+
 # ---------- Anggaran ----------
 
-@tool
+@tool(response_format="content_and_artifact")
 def susun_anggaran(
     pemasukan: int,
     biaya_bulanan: list[int],
@@ -48,7 +68,7 @@ def susun_anggaran(
     jumlah_tanggungan: int = 0,
     dana_darurat_terkumpul: int = 0,
     bulan_dana_darurat: int = 12,
-) -> str:
+) -> tuple[str, dict | None]:
     """Susun anggaran bulanan sesuai kondisi pengguna. Semua uang dalam rupiah.
 
     Args:
@@ -63,7 +83,7 @@ def susun_anggaran(
     """
     angka = [*biaya_bulanan, *biaya_harian, cicilan, jumlah_tanggungan, dana_darurat_terkumpul]
     if pemasukan <= 0 or bulan_dana_darurat <= 0 or min(angka) < 0:
-        return "Data tidak valid: pemasukan harus lebih dari 0 dan biaya tidak boleh negatif."
+        return "Data tidak valid: pemasukan harus lebih dari 0 dan biaya tidak boleh negatif.", None
 
     biaya_wajib = sum(biaya_bulanan) + sum(biaya_harian) * HARI_PER_BULAN + cicilan
     sisa = pemasukan - biaya_wajib
@@ -83,7 +103,7 @@ def susun_anggaran(
     if sisa < 0:
         hasil.append("Status: DEFISIT, biaya wajib lebih besar dari pemasukan.")
         hasil.append(f"Kekurangan per bulan: {rupiah(-sisa)}")
-        return "\n".join(hasil)
+        return "\n".join(hasil), None
 
     if pemasukan_tetap and jumlah_tanggungan == 0:
         jumlah_bulan = BULAN_DARURAT_MAHASISWA
@@ -107,51 +127,78 @@ def susun_anggaran(
         )
     hasil.append(f"Uang bebas: {rupiah(sisa - setoran)}")
     hasil.append("Acuan: patokan dana darurat OJK (mahasiswa 1-3 bulan, berisiko minimal 6 bulan)")
-    return "\n".join(hasil)
+
+    artifact = {
+        "jenis": "anggaran",
+        "pemasukan": pemasukan,
+        "biaya_wajib": biaya_wajib,
+        "setoran_darurat": setoran,
+        "uang_bebas": sisa - setoran,
+    }
+    bagian = [artifact[k] for k in ("biaya_wajib", "setoran_darurat", "uang_bebas") if artifact[k] > 0]
+    return "\n".join(hasil), artifact if len(bagian) >= 2 else None
 
 
 # ---------- Tabungan ----------
 
-@tool
-def hitung_setoran_tabungan(target: int, bulan: int, saldo_awal: int = 0) -> str:
+def artifact_tabungan(target, saldo_awal, setoran, bulan):
+    """Saldo dari bulan ke bulan sampai target. Tidak ada grafik kalau hanya satu bulan."""
+    if bulan < 2:
+        return None
+    return {
+        "jenis": "tabungan",
+        "target": target,
+        "saldo_awal": saldo_awal,
+        "setoran": setoran,
+        "bulan": bulan,
+        "titik": titik_per_langkah(bulan, lambda n: saldo_awal + setoran * n),
+    }
+
+
+@tool(response_format="content_and_artifact")
+def hitung_setoran_tabungan(target: int, bulan: int, saldo_awal: int = 0) -> tuple[str, dict | None]:
     """Hitung setoran per bulan supaya target tabungan tercapai dalam sejumlah bulan."""
     if target <= 0 or bulan <= 0 or saldo_awal < 0:
-        return "Data tidak valid: target dan bulan harus lebih dari 0."
+        return "Data tidak valid: target dan bulan harus lebih dari 0.", None
 
     kekurangan = target - saldo_awal
     if kekurangan <= 0:
-        return f"Target {rupiah(target)} sudah tercapai dengan saldo {rupiah(saldo_awal)}."
+        return f"Target {rupiah(target)} sudah tercapai dengan saldo {rupiah(saldo_awal)}.", None
 
     setoran = math.ceil(kekurangan / bulan)
-    return (
+    teks = (
         f"Kekurangan: {rupiah(kekurangan)}\n"
         f"Setoran per bulan: {rupiah(setoran)} selama {bulan} bulan"
     )
+    return teks, artifact_tabungan(target, saldo_awal, setoran, bulan)
 
 
-@tool
-def hitung_lama_menabung(target: int, setoran_per_bulan: int, saldo_awal: int = 0) -> str:
+@tool(response_format="content_and_artifact")
+def hitung_lama_menabung(
+    target: int, setoran_per_bulan: int, saldo_awal: int = 0
+) -> tuple[str, dict | None]:
     """Hitung berapa bulan sampai target tabungan tercapai dengan setoran tertentu."""
     if target <= 0 or setoran_per_bulan <= 0 or saldo_awal < 0:
-        return "Data tidak valid: target dan setoran harus lebih dari 0."
+        return "Data tidak valid: target dan setoran harus lebih dari 0.", None
 
     kekurangan = max(target - saldo_awal, 0)
     bulan = math.ceil(kekurangan / setoran_per_bulan)
-    return f"Kekurangan: {rupiah(kekurangan)}\nLama menabung: {bulan} bulan"
+    teks = f"Kekurangan: {rupiah(kekurangan)}\nLama menabung: {bulan} bulan"
+    return teks, artifact_tabungan(target, saldo_awal, setoran_per_bulan, bulan)
 
 
 # ---------- Pinjaman ----------
 
-@tool
+@tool(response_format="content_and_artifact")
 def hitung_pinjol_harian(
     pokok: int, bunga_persen_per_hari: float, hari: int, biaya_admin: int = 0
-) -> str:
+) -> tuple[str, dict | None]:
     """Hitung total biaya pinjaman online berbunga harian dan bandingkan dengan batas OJK.
 
     Bunga ditulis dalam persen, misalnya 0.3 untuk 0,3% per hari.
     """
     if pokok <= 0 or hari <= 0 or bunga_persen_per_hari < 0 or biaya_admin < 0:
-        return "Data tidak valid: pokok dan hari harus lebih dari 0, bunga tidak boleh negatif."
+        return "Data tidak valid: pokok dan hari harus lebih dari 0, bunga tidak boleh negatif.", None
 
     bunga = round(pokok * bunga_persen_per_hari / 100 * hari)
     total_biaya = bunga + biaya_admin
@@ -161,9 +208,10 @@ def hitung_pinjol_harian(
         batas = BATAS_BIAYA_TENOR_PENDEK
     else:
         batas = BATAS_BIAYA_TENOR_PANJANG
-    status = "MELEBIHI" if biaya_persen_per_hari > batas else "masih dalam"
+    melebihi = biaya_persen_per_hari > batas
+    status = "MELEBIHI" if melebihi else "masih dalam"
 
-    return (
+    teks = (
         f"Pokok: {rupiah(pokok)}\n"
         f"Total bunga: {rupiah(bunga)}\n"
         f"Biaya admin: {rupiah(biaya_admin)}\n"
@@ -171,25 +219,151 @@ def hitung_pinjol_harian(
         f"Bunga dan biaya per hari: {biaya_persen_per_hari}%, "
         f"{status} batas OJK {batas}% per hari untuk pinjaman konsumtif"
     )
+    if total_biaya == 0:
+        return teks, None
+
+    # Biaya admin dibayar di awal, bunga bertambah setiap hari.
+    def utang_pada(hari_ke):
+        return pokok + biaya_admin + round(pokok * bunga_persen_per_hari / 100 * hari_ke)
+
+    artifact = {
+        "jenis": "pinjol_harian",
+        "pokok": pokok,
+        "bunga": bunga,
+        "biaya_admin": biaya_admin,
+        "total_bayar": pokok + total_biaya,
+        "hari": hari,
+        "biaya_persen_per_hari": biaya_persen_per_hari,
+        "batas_persen_per_hari": batas,
+        "melebihi_batas": melebihi,
+        "titik": titik_per_langkah(hari, utang_pada),
+    }
+    return teks, artifact
 
 
-@tool
-def hitung_cicilan_flat(pokok: int, bunga_persen_per_bulan: float, bulan: int) -> str:
+@tool(response_format="content_and_artifact")
+def hitung_cicilan_flat(
+    pokok: int, bunga_persen_per_bulan: float, bulan: int
+) -> tuple[str, dict | None]:
     """Hitung cicilan bulanan dengan bunga flat, misalnya paylater atau cicilan barang.
 
     Bunga ditulis dalam persen, misalnya 2 untuk 2% per bulan.
     """
     if pokok <= 0 or bulan <= 0 or bunga_persen_per_bulan < 0:
-        return "Data tidak valid: pokok dan bulan harus lebih dari 0, bunga tidak boleh negatif."
+        return "Data tidak valid: pokok dan bulan harus lebih dari 0, bunga tidak boleh negatif.", None
 
     bunga = round(pokok * bunga_persen_per_bulan / 100 * bulan)
     total = pokok + bunga
-    return (
+    cicilan = math.ceil(total / bulan)
+    teks = (
         f"Pokok: {rupiah(pokok)}\n"
         f"Total bunga: {rupiah(bunga)}\n"
         f"Total yang harus dibayar: {rupiah(total)}\n"
-        f"Cicilan per bulan: {rupiah(math.ceil(total / bulan))} selama {bulan} bulan"
+        f"Cicilan per bulan: {rupiah(cicilan)} selama {bulan} bulan"
     )
+    if bunga == 0:
+        return teks, None
+
+    bunga_dari_pokok = round(bunga / pokok * 100, 1)
+    teks += f"\nBunga setara {persen(bunga_dari_pokok)} dari pokok"
+    artifact = {
+        "jenis": "cicilan_flat",
+        "pokok": pokok,
+        "bunga": bunga,
+        "total_bayar": total,
+        "cicilan_per_bulan": cicilan,
+        "bulan": bulan,
+        "bunga_persen_dari_pokok": bunga_dari_pokok,
+    }
+    return teks, artifact
+
+
+# ---------- Bandingkan pinjaman ----------
+
+def hitung_satu_pinjaman(nama, pokok, bunga_persen, satuan_bunga, lama, biaya_admin):
+    """Biaya satu pinjaman berbunga flat. None kalau datanya tidak valid."""
+    tidak_valid = pokok <= 0 or lama <= 0 or bunga_persen < 0 or biaya_admin < 0
+    if tidak_valid or satuan_bunga not in ("hari", "bulan"):
+        return None
+    bunga = round(pokok * bunga_persen / 100 * lama)
+    total_biaya = bunga + biaya_admin
+    return {
+        "nama": nama.strip() or "Pinjaman",
+        "pokok": pokok,
+        "bunga": bunga,
+        "biaya_admin": biaya_admin,
+        "total_biaya": total_biaya,
+        "total_bayar": pokok + total_biaya,
+        "biaya_persen_dari_pokok": round(total_biaya / pokok * 100, 1),
+    }
+
+
+@tool(response_format="content_and_artifact")
+def bandingkan_pinjaman(
+    nama_a: str, pokok_a: int, bunga_persen_a: float, satuan_bunga_a: str, lama_a: int,
+    nama_b: str, pokok_b: int, bunga_persen_b: float, satuan_bunga_b: str, lama_b: int,
+    biaya_admin_a: int = 0, biaya_admin_b: int = 0,
+) -> tuple[str, dict | None]:
+    """Bandingkan total biaya dua pinjaman dari angka yang diberikan pengguna.
+
+    Alat ini hanya membandingkan angka, bukan menilai penyedianya.
+
+    Args:
+        nama_a: sebutan pinjaman pertama, misalnya "Pinjaman A".
+        pokok_a: jumlah yang dipinjam.
+        bunga_persen_a: bunga dalam persen, misalnya 0.3 untuk 0,3%.
+        satuan_bunga_a: "hari" kalau bunga per hari, "bulan" kalau bunga per bulan.
+        lama_a: lama pinjaman, dalam hari atau bulan sesuai satuan bunga.
+        biaya_admin_a: biaya admin sekali bayar.
+        (parameter berakhiran _b sama artinya, untuk pinjaman kedua)
+    """
+    a = hitung_satu_pinjaman(nama_a, pokok_a, bunga_persen_a, satuan_bunga_a, lama_a, biaya_admin_a)
+    b = hitung_satu_pinjaman(nama_b, pokok_b, bunga_persen_b, satuan_bunga_b, lama_b, biaya_admin_b)
+    if a is None or b is None:
+        return (
+            "Data tidak valid: pokok dan lama harus lebih dari 0, bunga dan biaya admin tidak boleh "
+            "negatif, satuan bunga hanya 'hari' atau 'bulan'."
+        ), None
+    if a["nama"] == b["nama"]:
+        a["nama"], b["nama"] = f"{a['nama']} 1", f"{b['nama']} 2"
+
+    # Kalau pokoknya berbeda, total rupiah tidak adil dibandingkan, jadi dipakai biaya per pokok.
+    per_pokok = a["pokok"] != b["pokok"]
+    kunci = "biaya_persen_dari_pokok" if per_pokok else "total_biaya"
+    if a[kunci] == b[kunci]:
+        lebih_murah, selisih = "sama", 0
+    else:
+        murah = a if a[kunci] < b[kunci] else b
+        lebih_murah, selisih = murah["nama"], abs(a["total_biaya"] - b["total_biaya"])
+
+    teks = []
+    for p in (a, b):
+        teks.append(
+            f"{p['nama']}: pokok {rupiah(p['pokok'])}, bunga {rupiah(p['bunga'])}, "
+            f"biaya admin {rupiah(p['biaya_admin'])}, total biaya {rupiah(p['total_biaya'])}, "
+            f"total bayar {rupiah(p['total_bayar'])}"
+        )
+    if per_pokok:
+        teks.append(
+            "Pokok berbeda, jadi dibandingkan dari biaya per pokok: "
+            f"{a['nama']} {persen(a['biaya_persen_dari_pokok'])}, "
+            f"{b['nama']} {persen(b['biaya_persen_dari_pokok'])}"
+        )
+    if lebih_murah == "sama":
+        teks.append("Total biaya kedua pinjaman sama besar.")
+    elif per_pokok:
+        teks.append(f"Biaya per pokok lebih kecil: {lebih_murah}")
+    else:
+        teks.append(f"Total biaya lebih kecil: {lebih_murah}, selisih {rupiah(selisih)}")
+
+    artifact = {
+        "jenis": "bandingkan",
+        "pinjaman": [a, b],
+        "lebih_murah": lebih_murah,
+        "selisih": None if per_pokok else selisih,
+        "per_pokok": per_pokok,
+    }
+    return "\n".join(teks), artifact
 
 
 # ---------- Cek izin pinjol ----------

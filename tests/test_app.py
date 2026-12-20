@@ -309,3 +309,65 @@ def test_ganti_nama_dari_judul_tidak_menampilkan_form_ganda(monkeypatch):
     app.button[[b.label for b in app.button].index("Simpan")].click().run()
     assert app.session_state["daftar_chat"][1]["judul"] == "Judul baru"
     assert [b.label for b in app.button if b.key == "buka_1"] == ["Judul baru"]
+
+
+# ---------- Grafik ----------
+
+ANGGARAN = {
+    "alat": "susun_anggaran",
+    "args": {"pemasukan": 1_500_000, "biaya_bulanan": [600_000], "biaya_harian": [20_000]},
+}
+
+
+def urutan_elemen(blok):
+    """Jenis elemen di halaman utama berurutan, dari atas ke bawah."""
+    hasil = []
+    for anak in blok:
+        hasil.append(anak.type)
+        if hasattr(anak, "children"):
+            hasil.extend(urutan_elemen(anak.children.values()))
+    return hasil
+
+
+def tanya_anggaran(monkeypatch):
+    app = buka_aplikasi(monkeypatch, ANGGARAN, "Sisa Rp300.000 setiap bulan.\n\nPenjelasannya begini.")
+    kirim(app, "Susun anggaranku")
+    return app
+
+
+def test_grafik_tampil_di_antara_kesimpulan_dan_penjelasan(monkeypatch):
+    app = tanya_anggaran(monkeypatch)
+    assert len(app.get("vega_lite_chart")) == 1
+    teks = semua_teks(app)
+    assert "Sisa Rp300.000 setiap bulan." in teks and "Penjelasannya begini." in teks
+    # Urutan: kesimpulan, judul grafik, grafik, penjelasan.
+    kesimpulan = teks.index("Sisa Rp300.000 setiap bulan.")
+    judul = teks.index("**Sisa Rp300.000 seluruhnya untuk dana darurat**")
+    penjelasan = teks.index("Penjelasannya begini.")
+    assert kesimpulan < judul < penjelasan
+    jenis = urutan_elemen(app.main)
+    assert jenis.index("vega_lite_chart") > jenis.index("markdown")
+
+
+def test_grafik_tetap_ada_saat_halaman_digambar_ulang_dan_dimuat_ulang(monkeypatch):
+    app = tanya_anggaran(monkeypatch)
+    app.button(key="chat_baru").click().run()
+    app.button(key="buka_1").click().run()  # gambar ulang
+    assert len(app.get("vega_lite_chart")) == 1
+
+    baru = AppTest.from_file("../app.py", default_timeout=30).run()  # halaman dimuat ulang
+    baru.button(key="buka_1").click().run()
+    assert not baru.exception
+    assert len(baru.get("vega_lite_chart")) == 1
+
+
+def test_tidak_ada_grafik_untuk_pertanyaan_konsep_atau_data_tidak_valid(monkeypatch):
+    app = buka_aplikasi(monkeypatch, "Dana darurat adalah simpanan.\n\nIni penjelasannya.")
+    kirim(app, "Apa itu dana darurat?")
+    assert len(app.get("vega_lite_chart")) == 0
+
+    salah = {"alat": "susun_anggaran", "args": {"pemasukan": 0, "biaya_bulanan": [1]}}
+    app = buka_aplikasi(monkeypatch, salah, "Datanya belum benar.")
+    kirim(app, "Susun anggaranku")
+    assert len(app.get("vega_lite_chart")) == 0
+    assert "Datanya belum benar." in semua_teks(app)

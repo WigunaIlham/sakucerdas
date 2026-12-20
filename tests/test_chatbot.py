@@ -230,3 +230,38 @@ def test_semua_model_punya_pabrik_yang_menerima_effort():
         assert callable(pabrik), nama
     assert set(chatbot.LEVEL_EFFORT) == {"Cepat", "Seimbang", "Teliti"}
     assert chatbot.EFFORT_BAWAAN in chatbot.LEVEL_EFFORT
+
+
+# ---------- Artifact untuk grafik ----------
+
+ANGGARAN_BIASA = {
+    "alat": "susun_anggaran",
+    "args": {"pemasukan": 1_500_000, "biaya_bulanan": [600_000], "biaya_harian": [20_000]},
+}
+
+
+def test_artifact_alat_diteruskan_ke_metadata_jawaban(monkeypatch):
+    model = model_palsu(ANGGARAN_BIASA, "Sisa Rp300.000.\n\nPenjelasan.")
+    monkeypatch.setattr(chatbot, "DAFTAR_MODEL", {"Gemini": lambda effort=None: model})
+
+    jawaban, _ = tanya("Susun anggaranku")
+
+    artifact = jawaban.response_metadata["alat"][0]["artifact"]
+    assert artifact["jenis"] == "anggaran" and artifact["biaya_wajib"] == 1_200_000
+    json.dumps(jawaban.response_metadata["alat"])  # harus bisa disimpan di browser
+
+
+def test_alat_tanpa_grafik_punya_artifact_kosong(monkeypatch):
+    salah = {"alat": "susun_anggaran", "args": {"pemasukan": 0, "biaya_bulanan": [1]}}
+    model = model_palsu(salah, "Datanya belum benar.")
+    monkeypatch.setattr(chatbot, "DAFTAR_MODEL", {"Gemini": lambda effort=None: model})
+
+    jawaban, _ = tanya("Susun anggaranku")
+
+    assert jawaban.response_metadata["alat"][0]["artifact"] is None
+
+
+def test_alat_pembanding_terdaftar_dan_instruksi_menyebut_grafik():
+    assert "bandingkan_pinjaman" in [a.name for a in chatbot.SEMUA_ALAT]
+    instruksi = chatbot.SYSTEM_MESSAGE.text
+    assert "grafik" in instruksi and "bandingkan_pinjaman" in instruksi
