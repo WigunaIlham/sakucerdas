@@ -276,6 +276,13 @@ def tampilkan_judul_chat(chat):
             isi_menu(id_chat, chat, "header")
 
 
+def komposer(chat):
+    """Kotak tulis dan pilihan model dalam satu wadah (bentuknya diatur di gaya.css)."""
+    with st.container(key="komposer"):
+        kotak_tulis()
+        tampilkan_pilihan_model(chat)
+
+
 def kotak_tulis():
     st.chat_input(
         "Tanya soal keuanganmu", key="kotak_tulis", submit_mode="stop", on_submit=kirim_dari_kotak
@@ -286,8 +293,7 @@ def tampilkan_layar_awal():
     """Sapaan, kotak tulis di tengah, dan contoh pertanyaan."""
     with st.container(key="sapaan"):
         st.title("Mau atur keuangan apa hari ini?", anchor=False)
-        kotak_tulis()
-        tampilkan_pilihan_model(chat_aktif())
+        komposer(chat_aktif())
         with st.container(horizontal=True, horizontal_alignment="center"):
             for nomor, (label, pertanyaan) in enumerate(CONTOH_PERTANYAAN.items()):
                 st.button(
@@ -307,8 +313,7 @@ def tampilkan_percakapan(chat):
             tampilan.tampilkan_aksi(pesan, kunci, terakhir, ulangi)
 
     with st.bottom:
-        kotak_tulis()
-        tampilkan_pilihan_model(chat)
+        komposer(chat)
         with st.container(key="catatan"):
             st.caption(
                 "SakuCerdas bisa salah dan bukan penasihat keuangan. "

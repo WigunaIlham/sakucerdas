@@ -1,28 +1,30 @@
 [client]
 toolbarMode = "minimal"
 
+# Latar netral hangat, teks abu gelap, dan satu warna aksen hijau untuk SakuCerdas.
+# Warna latar juga dipakai di gaya.css (variabel --latar). Ubah keduanya bersamaan.
 [theme]
 font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
 baseRadius = "0.75rem"
 
 [theme.light]
-primaryColor = "#1F5FA8"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F2F4F7"
-textColor = "#1B1F24"
-borderColor = "#E1E5EA"
+primaryColor = "#2A735A"
+backgroundColor = "#FAF8F4"
+secondaryBackgroundColor = "#F0EDE6"
+textColor = "#2B2A27"
+borderColor = "#E3DED4"
 
 [theme.light.sidebar]
-backgroundColor = "#F7F8FA"
-secondaryBackgroundColor = "#E9ECF1"
+backgroundColor = "#F3F0EA"
+secondaryBackgroundColor = "#E9E5DC"
 
 [theme.dark]
-primaryColor = "#6EA8E8"
-backgroundColor = "#1E2023"
-secondaryBackgroundColor = "#2C2F33"
-textColor = "#ECEEF0"
-borderColor = "#3A3E43"
+primaryColor = "#6CC0A0"
+backgroundColor = "#1F1E1C"
+secondaryBackgroundColor = "#2B2A27"
+textColor = "#ECE9E3"
+borderColor = "#3A3833"
 
 [theme.dark.sidebar]
-backgroundColor = "#17191B"
-secondaryBackgroundColor = "#2A2D31"
+backgroundColor = "#191816"
+secondaryBackgroundColor = "#2B2A27"

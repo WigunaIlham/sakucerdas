@@ -21,28 +21,47 @@ LABEL_ALAT = {
     "hitung_lama_menabung": "Menghitung lama menabung",
     "hitung_pinjol_harian": "Menghitung biaya pinjaman",
     "hitung_cicilan_flat": "Menghitung cicilan",
+    "bandingkan_pinjaman": "Membandingkan pinjaman",
     "cek_izin_pinjol": "Memeriksa izin pinjol",
 }
 
 # Streamlit belum punya tombol salin, jadi dibuat dengan sedikit JavaScript.
 tombol_salin = st.components.v2.component(
     "tombol_salin",
-    html="<button title='Salin jawaban'>Salin</button>",
+    html="""
+        <button title="Salin jawaban" aria-label="Salin jawaban">
+            <svg class="salin" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+            </svg>
+            <svg class="centang" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" hidden>
+                <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+        </button>
+    """,
     css="""
         button {
-            border: 0; background: none; cursor: pointer; padding: 0.35rem 0.6rem;
-            border-radius: 0.5rem; font: 0.85rem var(--st-font); color: var(--st-text-color);
+            display: flex; border: 0; background: none; cursor: pointer; padding: 0.4rem;
+            border-radius: 0.5rem; color: var(--st-text-color); opacity: 0.65;
         }
-        button:hover { background: var(--st-secondary-background-color); }
+        button:hover { background: var(--st-secondary-background-color); opacity: 1; }
         button:focus-visible { outline: 2px solid var(--st-primary-color); }
+        svg[hidden] { display: none; }
     """,
     js="""
         export default function({ parentElement, data }) {
             const tombol = parentElement.querySelector("button");
+            const salin = tombol.querySelector(".salin");
+            const centang = tombol.querySelector(".centang");
             tombol.onclick = async () => {
                 await navigator.clipboard.writeText(data);
-                tombol.textContent = "Tersalin";
-                setTimeout(() => { tombol.textContent = "Salin"; }, 1500);
+                salin.hidden = true;
+                centang.hidden = false;
+                tombol.setAttribute("aria-label", "Tersalin");
+                setTimeout(() => {
+                    salin.hidden = false;
+                    centang.hidden = true;
+                    tombol.setAttribute("aria-label", "Salin jawaban");
+                }, 1500);
             };
         }
     """,
@@ -80,6 +99,18 @@ def ambil_sumber(alat_dipakai):
     return sumber
 
 
+def ringkasan_alat(alat_dipakai):
+    """Satu baris ringkasan alat yang dipakai, misalnya "Menyusun anggaran"."""
+    label = []
+    for alat in alat_dipakai:
+        nama = LABEL_ALAT.get(alat["nama"], alat["nama"])
+        if nama not in label:
+            label.append(nama)
+    if len(label) <= 2:
+        return " dan ".join(label)
+    return f"{label[0]} dan {len(label) - 1} lainnya"
+
+
 def pecah_kesimpulan(teks):
     """Paragraf pertama adalah kesimpulan, sisanya penjelasan."""
     kesimpulan, _, penjelasan = teks.partition("\n\n")
@@ -92,7 +123,7 @@ def tampilkan_jawaban(pesan, nomor):
     artifact = [alat.get("artifact") for alat in alat_dipakai]
     with st.container(key=f"ai_{nomor}"):
         if alat_dipakai:
-            with st.expander(f"Memakai {len(alat_dipakai)} alat", icon=":material/build:"):
+            with st.expander(ringkasan_alat(alat_dipakai), icon=":material/build:"):
                 for alat in alat_dipakai:
                     st.markdown(f"**{LABEL_ALAT.get(alat['nama'], alat['nama'])}**")
                     st.text(alat["hasil"])
@@ -134,7 +165,9 @@ def tampilkan_aksi(pesan, nomor, terakhir, saat_ulangi):
             )
         sumber = ambil_sumber(pesan.response_metadata.get("alat", []))
         if sumber:
-            with st.popover(f"{len(sumber)} sumber", type="tertiary"):
+            with st.popover(
+                str(len(sumber)), icon=":material/link:", type="tertiary", help=f"{len(sumber)} sumber"
+            ):
                 for link, judul in sumber.items():
                     situs = urlparse(link).hostname.removeprefix("www.")
                     st.markdown(f"[{judul}]({link})  \n:small[:gray[{situs}]]")

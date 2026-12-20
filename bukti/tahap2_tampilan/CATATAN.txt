@@ -1,0 +1,2 @@
+Layar jawaban memakai riwayat uji yang dibuat dari fungsi hitung asli, tanpa memanggil model AI.
+Layar error dibuat dengan menjalankan aplikasi memakai API key palsu lewat variabel lingkungan proses itu saja (file .env tidak disentuh).

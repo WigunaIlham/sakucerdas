@@ -24,8 +24,8 @@ TINGGI_BATANG_DAN_SUMBU = 130
 TINGGI_BARIS_LEGENDA = 20
 
 # Label nilai memakai warna teks tema. Aslinya hitam (mode terang), diganti terang di mode gelap.
-TEKS_LATAR_TERANG = "#1B1F24"
-TEKS_LATAR_GELAP = "#ECEEF0"
+TEKS_LATAR_TERANG = "#2B2A27"
+TEKS_LATAR_GELAP = "#ECE9E3"
 
 # Angka sumbu ditulis Rp1.500.000, bukan 1,500,000.
 SUMBU_RUPIAH = {
@@ -70,7 +70,7 @@ def batang_tumpuk(bagian, batas):
 
 
 def garis_dengan_label(baris, sumbu_x, kunci_y, warna, label_akhir, garis_tambahan=None, dari_nol=True):
-    """Garis nilai dari waktu ke waktu, titik terakhir diberi label.
+    """Garis nilai dari waktu ke waktu. Titik terakhir diberi label kalau label_akhir diisi.
 
     Sumbu y mulai dari nol, kecuali kenaikannya kecil dibanding nilainya (dari_nol=False).
     """
@@ -94,7 +94,9 @@ def garis_dengan_label(baris, sumbu_x, kunci_y, warna, label_akhir, garis_tambah
                 ],
             },
         },
-        {
+    ]
+    if label_akhir:
+        lapisan.append({
             "data": {"values": [{**baris[-1], "label": label_akhir}]},
             "mark": {"type": "text", "align": "right", "dx": -8, "dy": -12, "fontWeight": 600,
                      "color": TEKS_LATAR_TERANG},
@@ -103,8 +105,7 @@ def garis_dengan_label(baris, sumbu_x, kunci_y, warna, label_akhir, garis_tambah
                 "y": {"field": kunci_y, "type": "quantitative"},
                 "text": {"field": "label", "type": "nominal"},
             },
-        },
-    ]
+        })
     return {"height": 240, "layer": lapisan + (garis_tambahan or [])}
 
 
@@ -160,8 +161,7 @@ def grafik_tabungan(a):
     ]
     judul = f"Target {rupiah(a['target'])} tercapai dalam {a['bulan']} bulan"
     spec = garis_dengan_label(
-        baris, "bulan", "saldo", WARNA_GARIS, f"Bulan {a['bulan']}: {rupiah(baris[-1]['saldo'])}",
-        garis_tambahan=garis_target,
+        baris, "bulan", "saldo", WARNA_GARIS, label_akhir=None, garis_tambahan=garis_target
     )
     return [grafik_jadi(judul, spec, f"Saldo tabungan naik dari {rupiah(baris[0]['saldo'])} "
                                      f"ke {rupiah(baris[-1]['saldo'])} dalam {a['bulan']} bulan.")]

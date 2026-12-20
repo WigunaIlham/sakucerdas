@@ -1,12 +1,29 @@
+/* Font serif hanya untuk sapaan di layar awal. */
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;500&display=swap");
+
 /* Merapikan tampilan bawaan Streamlit supaya seperti aplikasi chat AI. */
 
-/* Area chat: satu kolom di tengah, tanpa ruang kosong besar di atas */
+/* Warna yang dipakai CSS ini. --latar harus sama dengan backgroundColor di .streamlit/config.toml. */
+:root {
+  --latar: #FAF8F4;
+  --kertas: #FFFFFF;
+  --garis: #E3DED4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --latar: #1F1E1C;
+    --kertas: #2B2A27;
+    --garis: #3A3833;
+  }
+}
+
+/* Area chat: satu kolom di tengah selebar baca sekitar 720 px, tanpa ruang kosong besar di atas */
 .stMainBlockContainer {
-  max-width: 48rem;
+  max-width: 45rem;
   padding: 3.5rem 1rem 2rem;
 }
 [data-testid="stBottomBlockContainer"] {
-  max-width: 48rem;
+  max-width: 45rem;
   padding: 0.5rem 1rem 0.75rem;
 }
 
@@ -22,17 +39,19 @@
 
 /* Jawaban AI: teks biasa tanpa gelembung, baris lebih lega */
 [class*="st-key-ai_"] [data-testid="stMarkdownContainer"] {
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 /* Sapaan di layar awal */
 .st-key-sapaan {
-  padding-top: 22vh;
+  padding-top: 20vh;
 }
 .st-key-sapaan h1 {
-  font-size: 1.9rem;
-  font-weight: 600;
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+  font-size: 2.3rem;
+  font-weight: 500;
   text-align: center;
+  padding-bottom: 1.25rem;
 }
 
 /* Contoh pertanyaan berbentuk kapsul */
@@ -41,7 +60,22 @@
   font-size: 0.9rem;
 }
 
-/* Kotak tulis: membulat seperti aplikasi chat AI */
+/* Kotak tulis dan pilihan model: satu wadah membulat dengan garis tipis.
+   Area teks di atas, pilihan model dan effort di baris bawahnya. Kotak tulis bawaan
+   Streamlit tidak bisa memuat widget lain, jadi tombol kirim tetap di sisi kanan area teks. */
+.st-key-komposer {
+  gap: 0;
+  padding: 0.15rem 0.5rem 0.4rem;
+  background: var(--kertas);
+  border: 1px solid var(--garis);
+  border-radius: 1.6rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.st-key-komposer [data-testid="stChatInput"] > div {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
 [data-testid="stChatInput"] > div {
   border-radius: 1.6rem;
 }
@@ -186,17 +220,10 @@
   margin-top: 2px;
   padding: 0.3rem;
   gap: 0;
-  background: #FFFFFF;
-  border: 1px solid #E1E5EA;
+  background: var(--kertas);
+  border: 1px solid var(--garis);
   border-radius: 0.75rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
-}
-@media (prefers-color-scheme: dark) {
-  [class*="st-key-panel_"] {
-    background: #2C2F33;
-    border-color: #3A3E43;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  }
 }
 /* Menu yang melayang tidak boleh terpotong oleh bagian arsip yang dilipat */
 [data-testid="stSidebar"] [data-testid="stExpander"] details {
@@ -275,21 +302,10 @@
   }
 }
 
-/* Header halaman utama diberi warna latar (sama dengan config.toml), supaya isi chat
-   yang digulir tidak menabrak judul percakapan yang tetap di atas. */
+/* Header halaman utama diberi warna latar, supaya isi chat yang digulir
+   tidak menabrak judul percakapan yang tetap di atas. */
 [data-testid="stHeader"] {
-  background: #FFFFFF;
-}
-@media (prefers-color-scheme: dark) {
-  [data-testid="stHeader"] {
-    background: #1E2023;
-  }
-}
-.st-key-judul_chat [data-testid="stText"] * {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  background: var(--latar);
 }
 
 /* ---------- Tata letak sidebar: satu grid untuk semua komponen ----------
