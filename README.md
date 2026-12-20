@@ -124,11 +124,6 @@ Harapan soal tidak diubah agar lulus.
 | Riwayat atau data grafik di browser rusak | Bagian yang rusak dilewati, aplikasi tidak error |
 | Jawaban dihentikan | Bagian yang sudah tertulis tetap tersimpan |
 
-## Perbandingan dengan kode awal
-
-**Belum diisi.** Tabel perubahan dari kode awal Multazam butuh file kode awal itu untuk diverifikasi, dan
-sengaja tidak ditebak. Tambahkan setelah kode awal tersedia.
-
 ## Sumber angka penting
 
 | Angka di kode atau dokumen | Sumber |
